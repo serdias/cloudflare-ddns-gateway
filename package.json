@@ -1,0 +1,22 @@
+{
+  "name": "cloudflare-ddns-gateway",
+  "version": "1.0.0",
+  "description": "Self-hosted Dynamic DNS gateway: translates legacy DynDNS client requests (e.g. Huawei HS8247W) into Cloudflare DNS API updates.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler build",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.0",
+    "@cloudflare/workers-types": "^5.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^5.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

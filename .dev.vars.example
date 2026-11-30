@@ -1,0 +1,12 @@
+# Example secrets for local development and testing.
+# In production, set these with:
+#   npx wrangler secret put CF_API_TOKEN
+#   npx wrangler secret put DDNS_PASSWORD
+#
+# Never commit real secret values to Git.
+
+# Scoped Cloudflare API token (Zone / DNS / Edit on the target zone only)
+CF_API_TOKEN=REPLACE_WITH_SCOPED_API_TOKEN
+
+# Dedicated router password (randomly generated, e.g. 32+ chars)
+DDNS_PASSWORD=REPLACE_WITH_RANDOM_PASSWORD

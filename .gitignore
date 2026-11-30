@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.venv/
+*.log
+.env
+.dev.vars
+worker-configuration.d.ts
+.DS_Store
+coverage/

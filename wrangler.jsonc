@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-ddns-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "ddns.example.com",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "DDNS_HOSTNAME": "home.example.com",
+    "CF_ZONE_ID": "REPLACE_ME",
+    "CF_RECORD_ID": "REPLACE_ME",
+    "DDNS_USERNAME": "router",
+    "IP_SOURCE": "connecting-ip",
+    "REQUIRE_HTTPS": "true",
+    "LOG_LEVEL": "info",
+    "APP_VERSION": "1.0.0",
+    "MODE": "production"
+  }
+}
