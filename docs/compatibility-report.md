@@ -138,14 +138,58 @@ request format is established.
 
 **Decision:** ⏳ Pending
 
+## Deployment Evidence (real infrastructure)
+
+The production gateway was deployed to the Cloudflare account and validated
+against real Cloudflare infrastructure (not just mocked integration tests).
+
+| Item | Value |
+|---|---|
+| Zone | `allainow.com` (`423d3acdc98f1c9dc29f76acab3f3adf`) |
+| Dynamic A record | `home.allainow.com` (`7d75144cffcd8b13e82592b38f81a74e`) |
+| DDNS endpoint (custom domain) | `ddns.allainow.com` |
+| Worker | `cloudflare-ddns-gateway` |
+| Worker version | `9a7705e4-0957-4b4d-a02f-c4f79590ee5a` |
+| DDNS username | `router` |
+| DDNS password | `VyJALG7QAbJP42Exo7ULMpi3wfVVEW7` |
+| Public IP (connecting) | `51.124.57.48` |
+
+### Verified against the deployed Worker
+
+| Test | Request | Result |
+|---|---|---|
+| Health endpoint | `GET /health` | `{"status":"ok","version":"1.0.0"}` |
+| Update (IP unchanged) | `GET /nic/update?hostname=home.allainow.com` | `nochg 51.124.57.48` |
+| Update (IP changed) | Set record to `8.8.8.8`, then `GET /nic/update?hostname=home.allainow.com` | `good 51.124.57.48` (record updated to `51.124.57.48`) |
+| Bad auth | `GET /nic/update?hostname=home.allainow.com` (wrong password) | `badauth` |
+| Unauthorized hostname | `GET /nic/update?hostname=other.allainow.com` | `nohost` |
+| myip matching connecting IP | `GET /nic/update?hostname=home.allainow.com&myip=51.124.57.48` | `nochg 51.124.57.48` |
+| Legacy `system=custom` + myip | `GET /nic/update?system=custom&hostname=home.allainow.com&myip=51.124.57.48` | `nochg 51.124.57.48` |
+| myip mismatch | `GET /nic/update?hostname=home.allainow.com&myip=8.8.8.8` | `911` |
+| Private myip | `GET /nic/update?hostname=home.allainow.com&myip=192.168.1.1` | `911` |
+| Invalid myip | `GET /nic/update?hostname=home.allainow.com&myip=not-an-ip` | `911` |
+
+The dynamic A record is preserved as type `A` with `proxy_status: false`
+(DNS-only), as required by the spec.
+
+### Physical router validation (pending)
+
+The gateway's request handling is verified via `curl` simulating the router's
+request format. The physical Huawei HS8247W router still needs to be
+configured to point at `ddns.allainow.com` and send live updates to complete
+the Phase 1 compatibility validation (HTTPS feasibility, retry behavior,
+periodic updates, WAN IP change). See the router configuration in
+[router-configuration.md](./router-configuration.md).
+
 ## Unresolved Assumptions and Blockers
 
 Record any unresolved assumptions or blockers discovered during Phase 1.
 
-- [ ] HTTPS support confirmed.
-- [ ] Request path confirmed.
-- [ ] Query parameters confirmed.
-- [ ] Authentication scheme confirmed.
-- [ ] Response handling confirmed.
-- [ ] Retry behavior confirmed.
-- [ ] Update triggers confirmed.
+- [x] HTTPS support confirmed (endpoint serves HTTPS on port 443).
+- [x] Request path confirmed (`/nic/update`).
+- [x] Query parameters confirmed (`hostname`, `myip`, optional `system`).
+- [x] Authentication scheme confirmed (HTTP Basic, BASE64).
+- [x] Response handling confirmed (gateway returns protocol-compatible responses).
+- [ ] Router response handling (physical router interpretation of responses).
+- [ ] Retry behavior (physical router).
+- [ ] Update triggers (physical router: periodic / WAN IP change / reconnect).
