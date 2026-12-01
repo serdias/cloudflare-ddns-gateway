@@ -9,14 +9,14 @@
   },
   "routes": [
     {
-      "pattern": "ddns.example.com",
+      "pattern": "ddns.allainow.com",
       "custom_domain": true
     }
   ],
   "vars": {
-    "DDNS_HOSTNAME": "home.example.com",
-    "CF_ZONE_ID": "REPLACE_ME",
-    "CF_RECORD_ID": "REPLACE_ME",
+    "DDNS_HOSTNAME": "home.allainow.com",
+    "CF_ZONE_ID": "423d3acdc98f1c9dc29f76acab3f3adf",
+    "CF_RECORD_ID": "7d75144cffcd8b13e82592b38f81a74e",
     "DDNS_USERNAME": "router",
     "IP_SOURCE": "connecting-ip",
     "REQUIRE_HTTPS": "true",

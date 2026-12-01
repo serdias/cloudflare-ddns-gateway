@@ -11,6 +11,37 @@ may be deployed.
 > - ⏳ **Pending** — not yet tested.
 > - ❌ **Not supported** — confirmed the router does not support it.
 
+## Current Deployment
+
+The production gateway has been deployed to the Cloudflare account
+`serdias@gmail.com` (account ID `1df0d988457779b1bc6bb6272308fe2f`).
+
+| Item | Value |
+|---|---|
+| Domain / zone | `allainow.com` |
+| Zone ID | `423d3acdc98f1c9dc29f76acab3f3adf` |
+| DDNS endpoint (custom domain) | `ddns.allainow.com` |
+| Dynamic A record | `home.allainow.com` |
+| Record ID | `7d75144cffcd8b13e82592b38f81a74e` |
+| Record type / proxy | A / DNS-only |
+| Worker name | `cloudflare-ddns-gateway` |
+| Current version ID | `a68a35be-7f8c-422d-ac8f-988e0ae19a2f` |
+| Router username | `router` |
+| Router password (secret `DDNS_PASSWORD`) | `jN/QnZRhwHofJcyxjvMtCcEC0Qh3a52W` |
+| CF API token (secret `CF_API_TOKEN`) | scoped `Zone / DNS / Edit` on `allainow.com` |
+
+Verified endpoint behavior (live, 2026-12-01):
+
+| Request | Response | Status |
+|---|---|---|
+| `GET /health` | `{"status":"ok","version":"1.0.0"}` | 200 |
+| `GET /nic/update?hostname=home.allainow.com` (no auth) | `badauth` | 401 |
+| `GET /nic/update?hostname=home.allainow.com` (valid creds, IP unchanged) | `nochg 51.124.57.48` | 200 |
+| `GET /nic/update?hostname=home.allainow.com` (valid creds, IP changed) | `good 51.124.57.48` | 200 |
+| `GET /nic/update?hostname=other.allainow.com` (valid creds) | `nohost` | 404 |
+
+DNS resolution confirmed: `dig home.allainow.com A @1.1.1.1` → `51.124.57.48`.
+
 ## Diagnostic Test Matrix
 
 | Test | Port | Expected Result | Status | Observed Result |
