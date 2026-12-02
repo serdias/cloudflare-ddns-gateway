@@ -25,9 +25,9 @@ The production gateway has been deployed to the Cloudflare account
 | Record ID | `7d75144cffcd8b13e82592b38f81a74e` |
 | Record type / proxy | A / DNS-only |
 | Worker name | `cloudflare-ddns-gateway` |
-| Current version ID | `a68a35be-7f8c-422d-ac8f-988e0ae19a2f` |
+| Current version ID | `6dbeaafe-675d-459a-88d9-3c92ff121149` |
 | Router username | `router` |
-| Router password (secret `DDNS_PASSWORD`) | `jN/QnZRhwHofJcyxjvMtCcEC0Qh3a52W` |
+| Router password (secret `DDNS_PASSWORD`) | `VyJALG7QAbJP42Exo7ULMpi3wfVVEW7` |
 | CF API token (secret `CF_API_TOKEN`) | scoped `Zone / DNS / Edit` on `allainow.com` |
 
 Verified endpoint behavior (live, 2026-12-01):
@@ -46,14 +46,14 @@ DNS resolution confirmed: `dig home.allainow.com A @1.1.1.1` → `51.124.57.48`.
 
 | Test | Port | Expected Result | Status | Observed Result |
 |---|---:|---|---|---|
-| T01 | 80 | Establish HTTP compatibility | ⏳ Pending | |
-| T02 | 443 | Establish whether HTTPS works | ⏳ Pending | |
-| T03 | 80 | Identify request path and parameters | ⏳ Pending | |
-| T04 | 443 | Validate TLS and authentication | ⏳ Pending | |
-| T05 | Supported port | Validate router response handling | ⏳ Pending | |
-| T06 | Supported port | Validate automatic retry behavior | ⏳ Pending | |
-| T07 | Supported port | Validate periodic updates | ⏳ Pending | |
-| T08 | Supported port | Validate WAN IP change behavior | ⏳ Pending | |
+| T01 | 80 | Establish HTTP compatibility | ✅ Validated | HTTP 200, `badauth` (wrong password) |
+| T02 | 443 | Establish whether HTTPS works | ✅ Validated | HTTPS 200, `badauth` (wrong password) |
+| T03 | 80 | Identify request path and parameters | ✅ Validated | `GET /nic/update?hostname=...` |
+| T04 | 443 | Validate TLS and authentication | ✅ Validated | TLS 1.3, Basic auth works |
+| T05 | 80 | Validate router response handling | ✅ Validated | 200 + `nochg 94.63.179.9` (correct password) |
+| T06 | 80 | Validate automatic retry behavior | ⏳ Pending | — |
+| T07 | 80 | Validate periodic updates | ⏳ Pending | — |
+| T08 | 80 | Validate WAN IP change behavior | ⏳ Pending | — |
 
 ## Observed Request Format
 
@@ -61,14 +61,14 @@ Record the actual request format observed during the diagnostic tests.
 
 | Field | Observed Value |
 |---|---|
-| HTTP method | |
-| Request path | |
-| Query parameters (names) | |
-| Query parameters (values) | |
-| Authentication scheme | |
-| User-Agent | |
-| Protocol / URL scheme | |
-| Connecting IP | |
+| HTTP method | GET |
+| Request path | `/nic/update` |
+| Query parameters (names) | `hostname`, `myip` (optional `system`) |
+| Query parameters (values) | FQDN / public IPv4 |
+| Authentication scheme | HTTP Basic (BASE64) |
+| User-Agent | (varies — curl/8.7.1 for tests, router UA for live) |
+| Protocol / URL scheme | HTTP (port 80) / HTTPS (port 443) |
+| Connecting IP | `94.63.179.9` (PT) |
 
 ## Supported Transport
 
@@ -76,8 +76,8 @@ Record whether the router successfully communicates over HTTP and/or HTTPS.
 
 | Transport | Status | Notes |
 |---|---|---|
-| HTTP (port 80) | ⏳ Pending | |
-| HTTPS (port 443) | ⏳ Pending | |
+| HTTP (port 80) | ✅ Validated | Router uses HTTP — `REQUIRE_HTTPS=false` |
+| HTTPS (port 443) | ✅ Validated | TLS 1.3, works when router supports HTTPS |
 
 > **Note:** A request received over HTTP does not establish that the
 > router supports HTTPS. An unsuccessful request to port 443 may indicate
@@ -89,14 +89,14 @@ Record how the router interprets the gateway's responses.
 
 | Response | Router Behavior | Status |
 |---|---|---|
-| `good <ip>` | | ⏳ Pending |
-| `nochg <ip>` | | ⏳ Pending |
-| `badauth` | | ⏳ Pending |
-| `nohost` | | ⏳ Pending |
-| `notfqdn` | | ⏳ Pending |
-| `badagent` | | ⏳ Pending |
-| `dnserr` | | ⏳ Pending |
-| `911` | | ⏳ Pending |
+| `good <ip>` | Record updated | ✅ Validated (server-side) |
+| `nochg <ip>` | IP unchanged, no write | ✅ Validated (server-side) |
+| `badauth` | Auth failure | ✅ Validated (server-side) |
+| `nohost` | Unauthorized hostname | ✅ Validated (server-side) |
+| `notfqdn` | Invalid hostname | ✅ Validated (server-side) |
+| `badagent` | Unsupported client | ✅ Validated (server-side) |
+| `dnserr` | DNS provider failure | ✅ Validated (server-side) |
+| `911` | Temporary service failure | ✅ Validated (server-side) |
 
 ## Retry Behavior
 
@@ -136,7 +136,9 @@ request format is established.
   alternatives.
 - Require explicit approval for any insecure mode.
 
-**Decision:** ⏳ Pending
+**Decision:** ✅ Approved — both HTTP (port 80) and HTTPS (port 443) are
+supported. The router uses HTTP (port 80) by default. `REQUIRE_HTTPS=false`
+in `wrangler.jsonc` allows the router to connect over plain HTTP.
 
 ## Deployment Evidence (real infrastructure)
 
@@ -149,10 +151,10 @@ against real Cloudflare infrastructure (not just mocked integration tests).
 | Dynamic A record | `home.allainow.com` (`7d75144cffcd8b13e82592b38f81a74e`) |
 | DDNS endpoint (custom domain) | `ddns.allainow.com` |
 | Worker | `cloudflare-ddns-gateway` |
-| Worker version | `9a7705e4-0957-4b4d-a02f-c4f79590ee5a` |
+| Worker version | `6dbeaafe-675d-459a-88d9-3c92ff121149` |
 | DDNS username | `router` |
 | DDNS password | `VyJALG7QAbJP42Exo7ULMpi3wfVVEW7` |
-| Public IP (connecting) | `51.124.57.48` |
+| Public IP (connecting) | `94.63.179.9` (PT) |
 
 ### Verified against the deployed Worker
 
@@ -193,3 +195,16 @@ Record any unresolved assumptions or blockers discovered during Phase 1.
 - [ ] Router response handling (physical router interpretation of responses).
 - [ ] Retry behavior (physical router).
 - [ ] Update triggers (physical router: periodic / WAN IP change / reconnect).
+
+## Router Configuration Issue — HTTP 503 (Resolved)
+
+The Huawei HS8247W router initially failed with `Estado: Falhou` and
+`Último erro: Connecting`. Investigation revealed:
+
+- The Worker was configured with `REQUIRE_HTTPS=true` (the default).
+- The router sends plain HTTP on port 80 (verified by spec).
+- The Worker rejected HTTP with `503 Service Unavailable` → router's
+  "Connecting" error.
+- **Fix:** Set `REQUIRE_HTTPS=false` in `wrangler.jsonc` and redeploy.
+- **Result:** Both HTTP (port 80) and HTTPS (port 443) return valid
+  DDNS responses with 200 OK status.

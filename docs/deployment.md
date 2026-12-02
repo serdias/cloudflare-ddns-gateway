@@ -133,11 +133,11 @@ established:
 | Ativar DDNS | Enabled |
 | Nome da WAN | Internet |
 | Fornecedor de serviços | dyndns-custom |
-| Nome de domínio | home.example.com |
+| Nome de domínio | home.allainow.com |
 | Nome de utilizador | router |
-| Palavra-passe | Dedicated DDNS password |
-| Nome de anfitrião | ddns.example.com |
-| Porta de serviço | 443 |
+| Palavra-passe | DDNS_PASSWORD (worker secret) |
+| Nome de anfitrião | ddns.allainow.com |
+| Porta de serviço | 80 |
 | Intervalo de atualização | 7200 |
 | Número de tentativas | 0 |
 | Modo de encriptação | BASE64 |

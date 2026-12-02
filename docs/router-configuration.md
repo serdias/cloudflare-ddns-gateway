@@ -37,11 +37,11 @@ format and HTTPS compatibility:
 | Ativar DDNS | Enabled |
 | Nome da WAN | Internet |
 | Fornecedor de serviços | dyndns-custom |
-| Nome de domínio | test.example.com |
-| Nome de utilizador | diagnostic |
-| Palavra-passe | Disposable test secret |
-| Nome de anfitrião | ddns.example.com |
-| Porta de serviço | 80 or 443 |
+| Nome de domínio | home.allainow.com |
+| Nome de utilizador | router |
+| Palavra-passe | DDNS_PASSWORD (worker secret) |
+| Nome de anfitrião | ddns.allainow.com |
+| Porta de serviço | 80 |
 | Intervalo de atualização | 7200 |
 | Número de tentativas | Limited during testing |
 | Modo de encriptação | BASE64 |
@@ -58,11 +58,11 @@ established:
 | Ativar DDNS | Enabled |
 | Nome da WAN | Internet |
 | Fornecedor de serviços | dyndns-custom |
-| Nome de domínio | home.example.com |
+| Nome de domínio | home.allainow.com |
 | Nome de utilizador | router |
-| Palavra-passe | Dedicated DDNS password |
-| Nome de anfitrião | ddns.example.com |
-| Porta de serviço | 443 |
+| Palavra-passe | DDNS_PASSWORD (worker secret) |
+| Nome de anfitrião | ddns.allainow.com |
+| Porta de serviço | 80 |
 | Intervalo de atualização | 7200 |
 | Número de tentativas | 0 |
 | Modo de encriptação | BASE64 |
@@ -83,13 +83,13 @@ established:
 The router sends a DynDNS update request of the form:
 
 ```
-GET /nic/update?hostname=home.example.com&myip=203.0.113.10
+GET /nic/update?hostname=home.allainow.com&myip=203.0.113.10
 ```
 
 or, with the legacy `system` parameter:
 
 ```
-GET /nic/update?system=custom&hostname=home.example.com&myip=203.0.113.10
+GET /nic/update?system=custom&hostname=home.allainow.com&myip=203.0.113.10
 ```
 
 The gateway must tolerate recognized legacy parameters that do not alter

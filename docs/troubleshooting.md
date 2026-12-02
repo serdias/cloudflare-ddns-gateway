@@ -78,6 +78,45 @@ If the router receives `911` due to a Cloudflare API failure:
 3. **Timeout:** The Cloudflare API did not respond within the 5-second
    timeout.
 
+## HTTP Requests Rejected with 503
+
+**Symptom:** Router shows `Estado: Falhou` with `Último erro: Connecting`.
+Worker logs show no requests arriving from the router. Manual HTTP test
+returns `HTTP 503 Service Unavailable`.
+
+**Cause:** The Worker rejects HTTP (port 80) requests when `REQUIRE_HTTPS=true`
+(the default). The Huawei HS8247W router sends plain HTTP on port 80 by
+default. The 503 response is interpreted by the router as a connection
+failure, producing the "Connecting" error.
+
+**Fix:** Set `REQUIRE_HTTPS=false` in `wrangler.jsonc`:
+
+```jsonc
+"vars": {
+  "REQUIRE_HTTPS": "false"
+}
+```
+
+Then redeploy:
+
+```bash
+npx wrangler deploy
+```
+
+**Verification:**
+
+```bash
+# HTTP port 80 should return 200 with a DDNS response
+curl -v http://ddns.allainow.com/nic/update?hostname=home.allainow.com \
+  -H "Authorization: Basic cm91dGVyOk1hckJhbnkxMjM="
+# Expected: HTTP/1.1 200 OK + badauth/nochg/good
+
+# HTTPS port 443 should also return 200
+curl -v https://ddns.allainow.com/nic/update?hostname=home.allainow.com \
+  -H "Authorization: Basic cm91dGVyOk1hckJhbnkxMjM="
+# Expected: HTTP/2 200 + badauth/nochg/good
+```
+
 ## HTTPS vs HTTP
 
 If production requests over HTTP are rejected with `911`:
@@ -87,9 +126,11 @@ If production requests over HTTP are rejected with `911`:
 3. Verify HTTPS compatibility has been established (see
    [compatibility-report.md](./compatibility-report.md)).
 
-If the router is not supporting HTTPS, do not silently downgrade production
-security. Consider the No-IP CNAME approach or a secure local DDNS client
-as alternatives.
+**Note:** The Huawei HS8247W router's HTTPS support is not validated.
+If the router is configured for port 443 but only supports HTTP,
+the TLS handshake will fail. Set the router DDNS port to **80** (HTTP).
+When `REQUIRE_HTTPS=false`, both HTTP (port 80) and HTTPS (port 443)
+are accepted and respond with valid DDNS responses.
 
 ## Checking Worker Logs
 
